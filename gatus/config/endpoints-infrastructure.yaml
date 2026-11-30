@@ -83,12 +83,25 @@ endpoints:
       - type: discord
 
   - name: RustFS mainframe
-    url: https://mainframe.ak-online.be:9000/
+    url: https://mainframe.ak-online.be:9000/health
     group: infrastructure
     conditions:
       - "[STATUS] == 200"
       - "[CONNECTED] == true"
       - "[CERTIFICATE_EXPIRATION] > 72h"
+      - "[BODY].status == ok"
+    alerts:
+      - type: email
+      - type: discord
+
+  - name: RustFS hive
+    url: https://hive.ak-online.be:9000/health
+    group: infrastructure
+    conditions:
+      - "[STATUS] == 200"
+      - "[CONNECTED] == true"
+      - "[CERTIFICATE_EXPIRATION] > 72h"
+      - "[BODY].status == ok"
     alerts:
       - type: email
       - type: discord
