@@ -3,7 +3,7 @@ kind: Kustomization
 
 resources:
   - github.com/medik8s/node-healthcheck-operator//config/default?ref=v0.12.0
-  - github.com/medik8s/fence-agents-remediation//config/default?ref=v0.8.0
+  - github.com/medik8s/fence-agents-remediation//config/default?ref=v0.8.1
   - certificate-fence-agents-remediation-serving-cert.yaml
   - certificate-node-healthcheck-serving-cert.yaml
   - secrets.enc.yaml
