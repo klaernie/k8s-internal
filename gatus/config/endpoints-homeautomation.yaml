@@ -34,7 +34,9 @@ endpoints:
       - "[CONNECTED] == true"
     alerts:
       - type: email
+        failure-threshold: 15
       - type: discord
+        failure-threshold: 15
 
   - name: esp-kitchen
     url: icmp://esp-kitchen.ak-online.be
