@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-notifications-cm
+data:
+  service.webhook.matrix-hookshot: |
+    url: $matrix-hookshot-url
+    headers:
+      - name: Content-Type
+        value: application/json
+  template.matrix-sync-succeeded: |
+    webhook:
+      matrix-hookshot:
+        method: POST
+        body: |
+          {"text":"Argo CD: application {{.app.metadata.name}} sync succeeded."}
+  template.matrix-sync-failed: |
+    webhook:
+      matrix-hookshot:
+        method: POST
+        body: |
+          {"text":"Argo CD: application {{.app.metadata.name}} sync failed."}
+  template.matrix-out-of-sync: |
+    webhook:
+      matrix-hookshot:
+        method: POST
+        body: |
+          {"text":"Argo CD: application {{.app.metadata.name}} is OutOfSync."}
+  trigger.on-matrix-sync-succeeded: |
+    - when: app.status.operationState.phase == 'Succeeded' and app.status.sync.status == 'Synced'
+      oncePer: app.status.operationState.syncResult.revision
+      send: [matrix-sync-succeeded]
+  trigger.on-matrix-sync-failed: |
+    - when: app.status.operationState.phase in ['Failed', 'Error']
+      oncePer: app.status.operationState.finishedAt
+      send: [matrix-sync-failed]
+  trigger.on-matrix-out-of-sync: |
+    - when: app.status.sync.status == 'OutOfSync'
+      oncePer: app.status.sync.revision
+      send: [matrix-out-of-sync]
+  subscriptions: |
+    - recipients:
+        - matrix-hookshot
+      triggers:
+        - on-matrix-sync-succeeded
+        - on-matrix-sync-failed
+        - on-matrix-out-of-sync

@@ -23,6 +23,7 @@ patches:
       kind: Secret
       name: argocd-secret
   - path: configmap-argocd-cm.yaml
+  - path: configmap-argocd-notifications-cm.yaml
   - path: configmap-argocd-rbac-cm.yaml
   - path: configmap-argocd-cmd-params-cm.yaml
   - path: configmap-argocd-gpg-keys-cm.yaml
