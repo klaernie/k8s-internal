@@ -113,6 +113,14 @@ var config = {
 			},
 		},
 		{
+			module: "MMM-BackendHeartbeat",
+			position: "bottom_right",
+			config: {
+				heartbeatInterval: 1000,
+				heartbeatTimeout: 15000
+			}
+		}
+		{
 			module: "MMM-Cursor",
 			config: {
 				timeout: 2500,
