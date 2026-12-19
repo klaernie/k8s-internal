@@ -119,7 +119,7 @@ var config = {
 				heartbeatInterval: 1000,
 				heartbeatTimeout: 15000
 			}
-		}
+		},
 		{
 			module: "MMM-Cursor",
 			config: {
