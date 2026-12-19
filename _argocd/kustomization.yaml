@@ -22,6 +22,15 @@ patches:
     target:
       kind: Secret
       name: argocd-secret
+  - patch: |
+      - op: add
+        path: /metadata/annotations
+        value:
+          # this annotation prevents the resource from being sent to the API server (essentially leaving it out)
+          config.kubernetes.io/local-config: "true"
+    target:
+      kind: Secret
+      name: argocd-notifications-secret
   - path: configmap-argocd-cm.yaml
   - path: configmap-argocd-notifications-cm.yaml
   - path: configmap-argocd-rbac-cm.yaml
