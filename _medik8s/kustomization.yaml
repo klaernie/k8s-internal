@@ -23,7 +23,7 @@ patches:
             containers:
               - name: manager
                 # renovate: datasource=github-releases depName=node-healthcheck-operator packageName=medik8s/node-healthcheck-operator
-                image: quay.io/medik8s/node-healthcheck-operator:v5.8.1
+                image: quay.io/medik8s/node-healthcheck-operator:v5.8.0
                 volumeMounts:
                   - mountPath: /tmp/k8s-webhook-server/serving-certs
                     name: cert
@@ -46,7 +46,7 @@ patches:
             containers:
               - name: manager
                 # renovate: datasource=github-releases depName=fence-agents-remediation packageName=medik8s/fence-agents-remediation
-                image: ghcr.io/klaernie/fence-agents-remediation-operator:v5.8.1
+                image: ghcr.io/klaernie/fence-agents-remediation-operator:v5.8.1.206
                 volumeMounts:
                   - mountPath: /tmp/k8s-webhook-server/serving-certs
                     name: cert
