@@ -13,19 +13,49 @@ data:
       matrix-hookshot:
         method: POST
         body: |
-          {"text":"Argo CD: application {{.app.metadata.name}} sync succeeded."}
+          {"text":"Argo CD: application {{.app.metadata.name}} sync succeeded and is Synced."}
   template.matrix-sync-failed: |
     webhook:
       matrix-hookshot:
         method: POST
         body: |
           {"text":"Argo CD: application {{.app.metadata.name}} sync failed."}
+  template.matrix-sync-running-too-long: |
+    webhook:
+      matrix-hookshot:
+        method: POST
+        body: |
+          {"text":"Argo CD: application {{.app.metadata.name}} has been syncing for at least 15 minutes (started {{.app.status.operationState.startedAt}})."}
   template.matrix-out-of-sync: |
     webhook:
       matrix-hookshot:
         method: POST
         body: |
           {"text":"Argo CD: application {{.app.metadata.name}} is OutOfSync."}
+  template.matrix-sync-status-unknown: |
+    webhook:
+      matrix-hookshot:
+        method: POST
+        body: |
+          {"text":"Argo CD: application {{.app.metadata.name}} sync status is Unknown."}
+  template.matrix-health-degraded: |
+    webhook:
+      matrix-hookshot:
+        method: POST
+        body: |
+          {"text":"Argo CD: application {{.app.metadata.name}} health is Degraded."}
+  template.matrix-health-healthy: |
+    webhook:
+      matrix-hookshot:
+        method: POST
+        body: |
+          {"text":"Argo CD: application {{.app.metadata.name}} is Healthy and Synced at revision {{.app.status.sync.revision}}."}
+  template.matrix-app-deleted: |
+    webhook:
+      matrix-hookshot:
+        method: POST
+        body: |
+          {"text":"Argo CD: application {{.app.metadata.name}} is being deleted."}
   trigger.on-matrix-sync-succeeded: |
     - when: app.status.operationState.phase == 'Succeeded' and app.status.sync.status == 'Synced'
       oncePer: app.status.operationState.syncResult.revision
@@ -38,6 +68,26 @@ data:
     - when: app.status.sync.status == 'OutOfSync'
       oncePer: app.status.sync.revision
       send: [matrix-out-of-sync]
+  trigger.on-matrix-sync-running-too-long: |
+    - when: app.status.operationState != nil and app.status.operationState.startedAt != '' and app.status.operationState.phase == 'Running' and time.Now().Sub(time.Parse(app.status.operationState.startedAt)).Minutes() >= 15
+      oncePer: app.status.operationState.startedAt
+      send: [matrix-sync-running-too-long]
+  trigger.on-matrix-sync-status-unknown: |
+    - when: app.status.sync.status == 'Unknown'
+      oncePer: app.status.sync.revision
+      send: [matrix-sync-status-unknown]
+  trigger.on-matrix-health-degraded: |
+    - when: app.status.health.status == 'Degraded'
+      oncePer: app.status.sync.revision
+      send: [matrix-health-degraded]
+  trigger.on-matrix-health-healthy: |
+    - when: app.status.health.status == 'Healthy' and app.status.sync.status == 'Synced'
+      oncePer: app.status.sync.revision
+      send: [matrix-health-healthy]
+  trigger.on-matrix-app-deleted: |
+    - when: app.metadata.deletionTimestamp != nil
+      oncePer: app.metadata.name
+      send: [matrix-app-deleted]
   subscriptions: |
     - recipients:
         - matrix-hookshot
@@ -45,3 +95,8 @@ data:
         - on-matrix-sync-succeeded
         - on-matrix-sync-failed
         - on-matrix-out-of-sync
+        - on-matrix-sync-running-too-long
+        - on-matrix-sync-status-unknown
+        - on-matrix-health-degraded
+        - on-matrix-health-healthy
+        - on-matrix-app-deleted
